@@ -19,17 +19,15 @@ iterations = [int(x) for x in input("Enter the number of iterations you would li
 # TESTS #
 #########
 
-timings = {}
 avalanching = {}
 for name, fn in ALGORITHMS.items():
-    timings[name] = time_test(fn, password, iterations)
     avalanching[name] = avalanche_test(fn, password)
 
-####################
-# AVALANCHING PLOT #
-####################
+###############
+# AVALANCHING #
+###############
 
-# CUMULATIVE
+# CUMULATIVE PLOT
 
 fig, ax = plt.subplots(figsize=(8, 6))
 for name, diffs in avalanching.items():
@@ -38,7 +36,7 @@ style_avalanche(ax, "Avalanche effect: all algorithms", password)
 fig.savefig("graphs/avalanche_combined.png", dpi=150)
 plt.show() 
 
-# INDIVIDUAL
+# INDIVIDUAL PLOTS
 
 fig, axes = plt.subplots(1, len(ALGORITHMS), figsize=(5 * len(ALGORITHMS), 5),
                          sharex=True, sharey=True, squeeze=False)
@@ -49,11 +47,15 @@ fig.tight_layout()
 fig.savefig("graphs/avalanche_individual.png", dpi=150)
 plt.show()
 
-##################
-# ITERATION PLOT #
-##################
+######################
+# ITERATIONS VS TIME #
+######################
 
-# CUMULATIVE
+timings = {}
+for name, fn in ALGORITHMS.items():
+    timings[name] = time_test(fn, password, iterations)
+
+# CUMULATIVE PLOT
 
 fig, ax = plt.subplots()
 for name, times in timings.items():
