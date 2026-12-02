@@ -1,9 +1,13 @@
 from tests import time_test
-from tests import avalanche_test
-from mpl import plot_time_cum
+from tests import avalanche_index_test
+from tests import avalanche_cum_test
+from mpl import plot_avalanche
+from mpl import style_avalanche_index
+from mpl import style_avalanche_cum
+from mpl import plot_time
 from mpl import style_time
-from mpl import plot_avalanching_cum
-from mpl import style_avalanche
+
+
 from hashes import ALGORITHMS
 import matplotlib.pyplot as plt
 from gui import open_start_screen
@@ -28,32 +32,56 @@ def run(password, iterations, tested_algorithms):
     # TESTS #
     #########
 
-    avalanching = {}
+    index_avalanching = {}
     for name, fn in tested_algorithms.items():
-        avalanching[name] = avalanche_test(fn, password)
+        index_avalanching[name] = avalanche_index_test(fn, password)
+
+    cumulative_avalanching = {}
+    for name, fn in tested_algorithms.items():
+        cumulative_avalanching[name] = avalanche_cum_test(fn, password)
 
     ###############
     # AVALANCHING #
     ###############
 
-    # CUMULATIVE PLOT
+    # INDEX PLOT
 
     fig, ax = plt.subplots(figsize=(8, 6))
-    for name, diffs in avalanching.items():
-        plot_avalanching_cum(ax, diffs, name)
-    style_avalanche(ax, "Avalanche effect: all algorithms", password)
-    fig.savefig("graphs/avalanche_combined.png", dpi=150)
+    for name, differences in index_avalanching.items():
+        plot_avalanche(ax, differences, name)
+    style_avalanche_index(ax, "Avalanche effect by index: all algorithms", password)
+    fig.savefig("graphs/avalanche_index.png", dpi=150)
     plt.show() 
 
-    # INDIVIDUAL PLOTS
+    # INDEX INDIVIDUAL PLOTS
 
     fig, axes = plt.subplots(1, len(tested_algorithms), figsize=(5 * len(tested_algorithms), 5),
                             sharex=True, sharey=True, squeeze=False)
-    for ax, (name, diffs) in zip(axes.flatten(), avalanching.items()):
-        plot_avalanching_cum(ax, diffs, name)
-        style_avalanche(ax, name, password)
+    for ax, (name, differences) in zip(axes.flatten(), index_avalanching.items()):
+        plot_avalanche(ax, differences, name)
+        style_avalanche_index(ax, name, password)
     fig.tight_layout()
-    fig.savefig("graphs/avalanche_individual.png", dpi=150)
+    fig.savefig("graphs/avalanche_index_individual.png", dpi=150)
+    plt.show()
+
+    # CUMULATIVE PLOT
+
+    fig, ax = plt.subplots(figsize=(8, 6))
+    for name, differences in cumulative_avalanching.items():
+        plot_avalanche(ax, differences, name)
+    style_avalanche_cum(ax, "Avalanche effect by number of bits changed: all algorithms", password)
+    fig.savefig("graphs/avalanche_cumulative.png", dpi=150)
+    plt.show() 
+
+    # CUMULATIVE INDIVIDUAL PLOTS
+
+    fig, axes = plt.subplots(1, len(tested_algorithms), figsize=(5 * len(tested_algorithms), 5),
+                                sharex=True, sharey=True, squeeze=False)
+    for ax, (name, differences) in zip(axes.flatten(), cumulative_avalanching.items()):
+        plot_avalanche(ax, differences, name)
+        style_avalanche_cum(ax, name, password)
+    fig.tight_layout()
+    fig.savefig("graphs/avalanche_cumulative_individual.png", dpi=150)
     plt.show()
 
     ######################
@@ -68,7 +96,7 @@ def run(password, iterations, tested_algorithms):
 
     fig, ax = plt.subplots()
     for name, times in timings.items():
-        plot_time_cum(ax, iterations, times, name)
+        plot_time(ax, iterations, times, name)
     style_time(ax, "Hashing time vs. iterations", password)
     fig.savefig("graphs/timing_test.png", dpi=150)
     plt.show()

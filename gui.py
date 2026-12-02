@@ -3,7 +3,7 @@ from tkinter import ttk, messagebox
 
 class StartScreen:
     def __init__(self, root, algorithm_names, on_run, default_password="hello123",
-                 default_iterations="1, 1000, 10000, 10000000"):
+                 default_iterations="1, 1000, 10000"):
         self.root = root
         self.on_run = on_run
         root.title("Hash Algorithm Tester")

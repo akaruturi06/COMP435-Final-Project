@@ -13,12 +13,27 @@ def flip_bit(data: bytes, index: int):
     array[byte_pos] ^= 1 << bit_pos
     return bytes(array)  
 
-def avalanche_test(algorithm, password):
+def avalanche_index_test(algorithm, password):
     differences = []
     byte_password = password.encode()
     num_bytes = len(byte_password) *8
     for i in range (num_bytes):
         flipped_password = flip_bit(byte_password, i)
+        hashed_password = algorithm(byte_password)
+        hashed_flipped = algorithm(flipped_password)
+        diff = int.from_bytes(hashed_password, "big") ^ int.from_bytes(hashed_flipped, "big") 
+        differences.append(bin(diff).count("1") / (len(hashed_flipped) * 8))
+    return differences
+
+def avalanche_cum_test(algorithm, password):
+    differences = []
+    byte_password = password.encode()
+    num_bytes = len(byte_password) *8
+    for i in range(num_bytes-1):
+        i+=1
+        flipped_password = byte_password
+        for j in range (i):
+            flipped_password = flip_bit(flipped_password, j)
         hashed_password = algorithm(byte_password)
         hashed_flipped = algorithm(flipped_password)
         diff = int.from_bytes(hashed_password, "big") ^ int.from_bytes(hashed_flipped, "big") 
